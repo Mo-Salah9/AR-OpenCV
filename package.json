@@ -1,0 +1,8 @@
+{
+  "name": "ar-object-detector",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npx serve . -l 8080",
+    "start:https": "npx serve . -l 8080 --ssl-cert cert.pem --ssl-key key.pem"
+  }
+}
