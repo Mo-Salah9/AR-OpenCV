@@ -6,31 +6,26 @@ class ObjectDetector {
 
     async load(onStatus) {
         try {
-            onStatus && onStatus('Initializing TensorFlow...');
+            onStatus && onStatus('Initializing TensorFlow…');
             await tf.ready();
+            console.log('[Detector] TF backend:', tf.getBackend());
 
-            // Use WebGL backend when available (Quest has WebGL2)
-            const backend = tf.getBackend();
-            console.log('[Detector] TF backend:', backend);
-
-            onStatus && onStatus('Downloading COCO-SSD model...');
-            // lite_mobilenet_v2 is faster and lighter — good for Quest / mobile
+            onStatus && onStatus('Downloading detection model…');
             this.model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-
             this.ready = true;
-            console.log('[Detector] Model loaded');
+            console.log('[Detector] COCO-SSD ready');
         } catch (err) {
-            console.error('[Detector] Load error:', err);
+            console.error('[Detector] Load failed:', err);
             throw err;
         }
     }
 
     async detect(source) {
-        if (!this.ready || !this.model) return [];
+        if (!this.ready) return [];
         try {
             return await this.model.detect(source);
         } catch (err) {
-            console.warn('[Detector] Detect error:', err);
+            console.warn('[Detector] detect():', err);
             return [];
         }
     }
