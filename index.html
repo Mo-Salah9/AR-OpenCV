@@ -4,110 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Airport Security System</title>
+    <title>AR Object Detector</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app">
-        <!-- Camera feed + AR overlay -->
         <video id="video" autoplay playsinline muted></video>
         <canvas id="canvas"></canvas>
-        <div id="scanlines"></div>
 
-        <!-- Critical alert flash overlay -->
-        <div id="alert-flash"></div>
+        <div id="hud">
+            <div id="status">
+                <span id="status-icon">●</span>
+                <span id="status-text">Initializing...</span>
+            </div>
+            <div id="fps-counter">-- FPS</div>
+        </div>
 
-        <!-- ── SOC shell ───────────────────────── -->
-        <div id="soc">
+        <div id="detection-info">
+            <span id="detection-count">No objects detected</span>
+        </div>
 
-            <!-- Top bar -->
-            <header id="top-bar">
-                <div id="sys-name">
-                    <span class="sys-icon">▣</span>
-                    AIRPORT SECURITY SYSTEM
-                </div>
-                <div id="cam-meta">
-                    <span id="cam-id">CAM-01</span>
-                    <span class="sep">|</span>
-                    <span>TERMINAL A — GATE 12</span>
-                </div>
-                <div id="top-right">
-                    <span id="clock">--:--:--</span>
-                    <span class="sep">|</span>
-                    <span id="rec-dot">● REC</span>
-                </div>
-            </header>
+        <div id="controls">
+            <button id="start-btn" class="ar-btn" disabled>Start Camera</button>
+            <button id="xr-btn" class="ar-btn hidden">Enter AR Mode</button>
+        </div>
 
-            <!-- Left panel -->
-            <aside id="left-panel">
-                <div class="panel-section">
-                    <div class="panel-label">THREAT LEVEL</div>
-                    <div id="threat-box">
-                        <div id="threat-text">INITIALIZING</div>
-                    </div>
-                    <div id="threat-ladder">
-                        <div class="rung" data-lvl="CRITICAL">CRITICAL</div>
-                        <div class="rung" data-lvl="SUSPICIOUS">SUSPICIOUS</div>
-                        <div class="rung" data-lvl="WATCH">WATCH</div>
-                        <div class="rung active" data-lvl="CLEAR">CLEAR</div>
-                    </div>
-                </div>
-
-                <div class="panel-section">
-                    <div class="panel-label">LIVE STATS</div>
-                    <div class="stat-row">
-                        <span class="stat-label">PERSONS</span>
-                        <span class="stat-val" id="stat-persons">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">BAGS</span>
-                        <span class="stat-val" id="stat-bags">0</span>
-                    </div>
-                    <div class="stat-row warn" id="weapon-row">
-                        <span class="stat-label">WEAPONS</span>
-                        <span class="stat-val" id="stat-weapons">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">FPS</span>
-                        <span class="stat-val" id="stat-fps">--</span>
-                    </div>
-                </div>
-
-                <div class="panel-section" id="controls">
-                    <button id="start-btn" class="sec-btn" disabled>▶ START</button>
-                    <button id="xr-btn"    class="sec-btn hidden">AR MODE</button>
-                    <button id="mute-btn"  class="sec-btn">🔔 SOUND ON</button>
-                </div>
-            </aside>
-
-            <!-- Right panel – alert log -->
-            <aside id="right-panel">
-                <div class="panel-label" style="display:flex;justify-content:space-between;align-items:center">
-                    <span>ALERT LOG</span>
-                    <button id="clear-log-btn" class="micro-btn">CLR</button>
-                </div>
-                <div id="alert-log"></div>
-            </aside>
-
-            <!-- Bottom bar -->
-            <footer id="bottom-bar">
-                <span id="model-status">● LOADING MODEL</span>
-                <span id="crowd-thresh-info">CROWD THRESHOLD: 6 PERSONS</span>
-                <span id="bottom-fps"></span>
-            </footer>
-
-        </div><!-- /soc -->
-
-        <!-- Loading screen -->
         <div id="loading">
             <div class="loader-ring"></div>
-            <p id="loading-text">Initializing security systems…</p>
+            <p id="loading-text">Loading AI Model...</p>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-    <script src="js/security-analyzer.js"></script>
     <script src="js/ar-renderer.js"></script>
     <script src="js/detector.js"></script>
     <script src="js/app.js"></script>
